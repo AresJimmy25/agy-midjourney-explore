@@ -7,7 +7,7 @@ import {
   COLOR_FAMILY_META,
   COLOR_FAMILY_ORDER,
 } from '../shared/colorUtils.js';
-import { defaultImagineDraft } from '../shared/mjParser.js';
+import { DEFAULT_AVAILABLE_MODELS, defaultImagineDraft } from '../shared/mjParser.js';
 import type {
   AspectCategory,
   BootstrapPayload,
@@ -34,7 +34,7 @@ import { analyzeImageDataUrl, extractPaletteOnly } from './colorExtract.js';
 import { renderCreateView } from './createView.js';
 import { renderMoodboardsView } from './moodboardsView.js';
 
-const app = new App({ name: 'Midjourney Explore', version: '3.0.0' }, {});
+const app = new App({ name: 'Midjourney Explore', version: '3.1.0' }, {});
 
 let canMessage = false;
 let canUpdateContext = false;
@@ -50,7 +50,7 @@ let generations: GenerationJob[] = [];
 let webFeed: WebExploreFeedItem[] = [];
 let webFeedTab = 'top';
 let webFeedSyncedAt: string | undefined;
-let webAccount: WebAccountSnapshot = { availableModels: ['7', '6.1', '6', 'niji6', '5.2'], defaultVersion: '7' };
+let webAccount: WebAccountSnapshot = { availableModels: [...DEFAULT_AVAILABLE_MODELS], defaultVersion: '9' };
 let recentCommands: BridgeCommand[] = [];
 let dismissedCmdId = '';
 let allTags: string[] = [];
@@ -258,6 +258,7 @@ function formatParamBadges(params: MjParams): Array<{ label: string; copy: strin
   if (params.seed) list.push({ label: `--seed ${params.seed}`, copy: `--seed ${params.seed}` });
   if (params.tile) list.push({ label: '--tile', copy: '--tile' });
   if (params.draft) list.push({ label: '--draft', copy: '--draft' });
+  if (params.thinking) list.push({ label: '--thinking', copy: '--thinking', highlight: true });
   if (params.speed) list.push({ label: `--${params.speed}`, copy: `--${params.speed}` });
   for (const o of params.oref) list.push({ label: `--oref ${o}`, copy: `--oref ${o}` });
   for (const c of params.cref) list.push({ label: `--cref ${c}`, copy: `--cref ${c}` });
@@ -820,9 +821,10 @@ function mountItemIntoCreate(item: MidjourneyItem, kind: ImagineRefSlot['kind'])
 function reuseItemInCreate(item: MidjourneyItem): void {
   imagineDraft.prompt = item.cleanPrompt || item.prompt;
   if (item.params.ar) imagineDraft.ar = item.params.ar;
-  if (item.params.niji) imagineDraft.version = 'niji6';
+  if (item.params.niji) imagineDraft.version = `niji${item.params.niji}`;
   else if (item.params.version) imagineDraft.version = item.params.version;
   imagineDraft.raw = Boolean(item.params.raw);
+  imagineDraft.thinking = Boolean(item.params.thinking);
   imagineDraft.tile = Boolean(item.params.tile);
   imagineDraft.draft = Boolean(item.params.draft);
   if (item.params.stylize && !Number.isNaN(Number(item.params.stylize))) {
@@ -1194,6 +1196,7 @@ function renderDetailContent(item: MidjourneyItem): void {
         ? `<div class="section-block">
             <span class="section-title">Midjourney 网页端后处理操作（经 Chrome 执行并回传）</span>
             <div class="workflow-actions">
+              <button class="action-btn primary" data-detail-act="upscale_4k">✨ 4K 超清放大</button>
               <button class="action-btn" data-detail-act="upscale_subtle">U·精细放大</button>
               <button class="action-btn" data-detail-act="upscale_creative">U·创意放大</button>
               <button class="action-btn" data-detail-act="vary_subtle">V·微调</button>
@@ -2228,8 +2231,9 @@ function bindEvents(): void {
       if (!f) return;
       imagineDraft.prompt = f.cleanPrompt || f.prompt;
       if (f.params.ar) imagineDraft.ar = f.params.ar;
-      if (f.params.niji) imagineDraft.version = 'niji6';
+      if (f.params.niji) imagineDraft.version = `niji${f.params.niji}`;
       else if (f.params.version) imagineDraft.version = f.params.version;
+      imagineDraft.thinking = Boolean(f.params.thinking);
       for (const s of f.params.sref) {
         if (!imagineDraft.refs.some((r) => r.kind === 'sref' && r.value === s)) {
           imagineDraft.refs.push({ id: `sref-${s}`, kind: 'sref', value: s, label: `--sref ${s}` });

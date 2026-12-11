@@ -34,7 +34,7 @@ import {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PLUGIN_ROOT = resolve(__dirname, '..');
-const PLUGIN_VERSION = '3.0.0';
+const PLUGIN_VERSION = '3.1.0';
 const APP_URI = 'ui://midjourney-explore/app.html';
 
 function parseDataDir(): string {
@@ -268,8 +268,9 @@ const TOOLS = [
       properties: {
         prompt: { type: 'string', description: '核心画面描述提示词。' },
         ar: { type: 'string', description: '画幅比例，如 16:9 / 9:16 / 2:3 / 1:1。' },
-        version: { type: 'string', description: '模型版本，如 7 / 6.1 / 6 / niji6。' },
+        version: { type: 'string', description: '模型版本，如 9 / 8.2 / 8.1 / 8 / 7 / niji7 / niji6 / 6.1。默认 9。' },
         raw: { type: 'boolean', description: '是否启用 Raw 模式。' },
+        thinking: { type: 'boolean', description: '是否启用 V9 Thinking 深度思考模式（--thinking）。' },
         stylize: { type: 'number', description: '风格化强度 0-1000，默认 100。' },
         chaos: { type: 'number', description: '多样性/Chaos 0-100。' },
         weird: { type: 'number', description: '怪诞度 Weirdness 0-3000。' },
@@ -785,8 +786,9 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
           ...defaultImagineDraft(),
           prompt,
           ar: typeof args.ar === 'string' && args.ar ? args.ar : '16:9',
-          version: typeof args.version === 'string' && args.version ? args.version : '7',
+          version: typeof args.version === 'string' && args.version ? args.version : '9',
           raw: Boolean(args.raw),
+          thinking: Boolean(args.thinking),
           stylize: typeof args.stylize === 'number' ? args.stylize : 100,
           chaos: typeof args.chaos === 'number' ? args.chaos : 0,
           weird: typeof args.weird === 'number' ? args.weird : 0,

@@ -1,8 +1,8 @@
 {
   "name": "midjourney-explore",
   "displayName": "Midjourney Explore",
-  "version": "3.0.0",
-  "description": "基于 Google Antigravity（反重力）的 Midjourney 全功能伴侣插件：经本机已登录 Chrome 扩展双向同步，直接在左侧插件栏读取 Explore 实时流、使用网页端完整生图模型（V7 / V6.1 / Niji 6 / Video Animate）与后处理、管理同步 Moodboards 情绪板，并打通主色调色卡筛选、工作区导出与对话上下文联动。",
+  "version": "3.1.0",
+  "description": "基于 Google Antigravity（反重力）的 Midjourney 全功能伴侣插件：经本机已登录 Chrome 扩展双向同步，直接在左侧插件栏读取 Explore 实时流、使用网页端完整生图模型（V9 / V8.2 / V8.1 / V8 / V7 / Niji 7 / Video，含 Thinking 与 4K 放大）与后处理、管理同步 Moodboards 情绪板，并打通主色调色卡筛选、工作区导出与对话上下文联动。",
   "logo": "assets/logo.svg",
   "author": "AresJ",
   "homepage": "https://github.com/AresJimmy25/agy-midjourney-explore",

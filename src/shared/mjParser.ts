@@ -1,14 +1,31 @@
 import type { AspectCategory, ImagineDraftParams, MjParams, Moodboard, PaletteSwatch } from './types.js';
 import { clampByte, classifyColorFamily, rgbToHex } from './colorUtils.js';
 
-const BOOLEAN_FLAGS = new Set(['raw', 'tile', 'fast', 'relax', 'turbo', 'draft', 'stealth', 'public', 'video']);
+const BOOLEAN_FLAGS = new Set([
+  'raw', 'tile', 'fast', 'relax', 'turbo', 'draft', 'thinking', 'stealth', 'public', 'video',
+]);
 
 const KNOWN_FLAGS = new Set([
   'ar', 'aspect', 'v', 'version', 'niji', 's', 'stylize', 'c', 'chaos',
   'w', 'weird', 'q', 'quality', 'seed', 'style', 'raw', 'tile', 'sref',
   'sw', 'sv', 'p', 'profile', 'cref', 'cw', 'oref', 'ow', 'no', 'iw', 'stop',
-  'r', 'repeat', 'exp', 'fast', 'relax', 'turbo', 'draft', 'stealth', 'public',
+  'r', 'repeat', 'exp', 'fast', 'relax', 'turbo', 'draft', 'thinking', 'motion', 'stealth', 'public',
 ]);
+
+export const BUILTIN_MJ_MODELS: Array<{ id: string; label: string }> = [
+  { id: '9', label: 'Model v 9（最新默认）' },
+  { id: '8.2', label: 'Model v 8.2' },
+  { id: '8.1', label: 'Model v 8.1' },
+  { id: '8', label: 'Model v 8.0' },
+  { id: '7', label: 'Model v 7' },
+  { id: 'niji7', label: 'Niji 7（二次元最新）' },
+  { id: 'niji6', label: 'Niji 6（二次元）' },
+  { id: '6.1', label: 'Model v 6.1' },
+  { id: '6', label: 'Model v 6' },
+  { id: '5.2', label: 'Model v 5.2' },
+];
+
+export const DEFAULT_AVAILABLE_MODELS = BUILTIN_MJ_MODELS.map((m) => m.id);
 
 export function emptyMjParams(): MjParams {
   return {
@@ -24,8 +41,9 @@ export function defaultImagineDraft(): ImagineDraftParams {
   return {
     prompt: '',
     ar: '16:9',
-    version: '7',
+    version: '9',
     raw: false,
+    thinking: false,
     personalizeGlobal: false,
     stealth: false,
     stylize: 100,
@@ -150,6 +168,9 @@ export function parseMidjourneyPrompt(rawPrompt: string): { cleanPrompt: string;
       case 'draft':
         params.draft = true;
         break;
+      case 'thinking':
+        params.thinking = true;
+        break;
       case 'fast':
       case 'relax':
       case 'turbo':
@@ -259,12 +280,18 @@ export function composeMidjourneyCommand(
   }
 
   if (draft.version && !hasFlagInText('v') && !hasFlagInText('version') && !hasFlagInText('niji')) {
-    if (draft.version === 'niji6') parts.push('--niji 6');
-    else parts.push(`--v ${draft.version}`);
+    const nijiMatch = draft.version.trim().match(/^niji\s*([0-9.]+)$/i);
+    if (nijiMatch) parts.push(`--niji ${nijiMatch[1]}`);
+    else parts.push(`--v ${draft.version.trim().replace(/^v\s*/i, '')}`);
   }
 
   if (draft.raw && !hasFlagInText('raw') && !hasFlagInText('style')) {
-    parts.push(draft.version === '7' ? '--raw' : '--style raw');
+    const verNum = parseFloat(draft.version.replace(/^v/i, ''));
+    parts.push(!Number.isNaN(verNum) && verNum >= 7 ? '--raw' : '--style raw');
+  }
+
+  if (draft.thinking && !hasFlagInText('thinking')) {
+    parts.push('--thinking');
   }
 
   if (typeof draft.stylize === 'number' && draft.stylize !== 100 && !hasFlagInText('s') && !hasFlagInText('stylize')) {

@@ -4,9 +4,9 @@
   <p><strong>基于 Google Antigravity（反重力）的 Midjourney 全功能伴侣插件</strong></p>
   <p>
     <img alt="Platform" src="https://img.shields.io/badge/Platform-Google%20Antigravity%20MCP%20App-6366f1?style=flat-square" />
-    <img alt="Midjourney" src="https://img.shields.io/badge/Midjourney-V7%20%7C%20Niji%206%20%7C%20Video%20%7C%20Moodboards-38bdf8?style=flat-square" />
+    <img alt="Midjourney" src="https://img.shields.io/badge/Midjourney-V9%20%7C%20V8.2%20%7C%20Niji%207%20%7C%20Video%20%7C%20Moodboards-38bdf8?style=flat-square" />
     <img alt="Bridge" src="https://img.shields.io/badge/Sync-Chrome%20MV3%20Local%20RPC-10b981?style=flat-square" />
-    <img alt="Version" src="https://img.shields.io/badge/Version-3.0.0-64748b?style=flat-square" />
+    <img alt="Version" src="https://img.shields.io/badge/Version-3.1.0-64748b?style=flat-square" />
     <img alt="License" src="https://img.shields.io/badge/License-MIT-94a3b8?style=flat-square" />
   </p>
 </div>
@@ -23,14 +23,14 @@
 
 ### 1. ✨ 完整「生图 Create」工作台（直连网页端真实模型 + 全套后处理）
 - **完整对齐 Midjourney 网页端生图模型与参数**：
-  - 模型与模式：`Model v 7` / `v 6.1` / `v 6` / `Niji 6` / `v 5.2`、`Standard` / `Raw`、`Personalize --p` 全局开关、`Draft` 草图、`Tile` 无缝、`Stealth` 私密、`Fast / Relax / Turbo` 速度、质量 `--q`、批量 `--r` 及 **Video Animate（Low / High Motion）**；
+  - 模型与模式：完整内置 **`Model v 9`（最新默认）** / **`v 8.2`** / **`v 8.1`** / **`v 8.0`** / `v 7` / **`Niji 7`** / `Niji 6` / `v 6.1` / `v 6` / `v 5.2`，并支持**从 Chrome 网页端动态嗅探新模型 + 自定义版本号输入框**（后续发布 `v 9.1` / `v 10` 无需改插件即可直接输入使用）；支持 **V9 `🧠 Thinking`（`--thinking` 深度思考模式）**、`Standard` / `Raw`、`Personalize --p` 全局开关、`Draft` 草图、`Tile` 无缝、`Stealth` 私密、`Fast / Relax / Turbo` 速度、质量 `--q`、批量 `--r` 及 **Video Animate（Low / High Motion）**；
   - 画幅与美学滑杆：9 档常用画幅预设（`9:16` 到 `21:9`）+ 自定义 `--ar`、**Stylization（`--s` 0–1000）**、**Weirdness（`--w` 0–3000）**、**Variety / Chaos（`--c` 0–100）**、负面词 `--no`、固定 `Seed` 与参考权重（`--sw` / `--iw` / `--ow` / `--cw`）；
-  - 快捷参数配方：内置电影宽银幕 v7、竖屏海报 9:16、二次元 Niji 6、无缝材质 Tile 一键套用，底部实时预览最终拼装命令。
+  - 快捷参数配方：内置电影宽银幕 v9、深度思考 v9 Thinking、经典风格 v8.2、二次元 Niji 7、无缝材质 Tile 一键套用，底部实时预览最终拼装命令。
 - **多槽参考托盘 + 本地图片直传垫图**：支持挂载灵感库作品、手动 URL/`--sref`/`--oref`/`--cref`、任意 **Moodboard（自动输出 `--p <code>`）**，更支持 **「+ 本地上传垫图」**——提交时由 Chrome 扩展通过 `DataTransfer` / 剪贴板直接将本机图片附加到 Midjourney 网页端 Imagine 输入框。
 - **网页端提交执行、自动回传与完整后处理操作栏**：
   - 点击 **「🚀 提交到 Midjourney 网页端生图」** 后，扩展自动在你已登录的 Chrome `alpha.midjourney.com/imagine` 提交生成，并将 4 宫格成图缓存回侧栏；
   - 支持 **「🔄 从网页端读取我的历史出图」** 拉取你在网页端已生成的历史作品；
-  - 每张成图卡片与详情抽屉均内置完整网页后处理操作栏：**`U·精细放大`**、**`U·创意放大`**、**`V·微调`**、**`V·强变`**、**`Rerun 重抽`**、**`Zoom 1.5x / 2x`**、**`Pan ← ↑ ↓ →`** 以及 **`🎬 Animate 转视频`**，点选即由 Chrome 在对应 Job 页触发并自动回传新结果。
+  - 每张成图卡片与详情抽屉均内置完整网页后处理操作栏：**`4K 放大（V9 4K Upscaler）`**、**`U·精细放大`**、**`U·创意放大`**、**`V·微调`**、**`V·强变`**、**`Rerun 重抽`**、**`Zoom 1.5x / 2x`**、**`Pan ← ↑ ↓ →`** 以及 **`🎬 Animate 转视频`**，点选即由 Chrome 在对应 Job 页触发并自动回传新结果。
 
 ![生图 Create 工作台全景（深色宿主主题）](docs/screenshots/01-create-studio.png)
 

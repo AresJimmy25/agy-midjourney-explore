@@ -34,6 +34,7 @@ export interface MjParams {
   raw?: boolean;
   tile?: boolean;
   draft?: boolean;
+  thinking?: boolean;
   speed?: 'fast' | 'relax' | 'turbo';
   sw?: string;
   iw?: string;
@@ -110,8 +111,9 @@ export interface ImagineRefSlot {
 export interface ImagineDraftParams {
   prompt: string;
   ar: string;
-  version: string; // '7' | '6.1' | '6' | 'niji6' | '5.2'
+  version: string; // '9' | '8.2' | '8.1' | '8' | '7' | 'niji7' | 'niji6' | '6.1' | '6' | '5.2' | custom
   raw: boolean;
+  thinking: boolean;
   personalizeGlobal: boolean;
   stealth: boolean;
   stylize: number; // 0..1000
@@ -135,6 +137,7 @@ export interface ImagineDraftParams {
 }
 
 export type JobActionKind =
+  | 'upscale_4k'
   | 'upscale_subtle'
   | 'upscale_creative'
   | 'vary_subtle'

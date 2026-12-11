@@ -3,7 +3,10 @@
   const moodboardCache = new Map();
   const savedKeys = new Set();
   const activeGenWatches = new Map();
-  const accountSnapshot = { availableModels: ['7', '6.1', '6', 'niji6', '5.2'] };
+  const accountSnapshot = {
+    availableModels: ['9', '8.2', '8.1', '8', '7', 'niji7', 'niji6', '6.1', '6', '5.2'],
+    defaultVersion: '9',
+  };
 
   window.addEventListener('message', (event) => {
     if (event.source !== window || event.origin !== window.location.origin) return;
@@ -183,11 +186,24 @@
   }
 
   function detectAccountDomHints() {
-    const acc = { ...accountSnapshot };
+    const acc = { ...accountSnapshot, availableModels: [...(accountSnapshot.availableModels || [])] };
     const profileLink = document.querySelector('a[href*="/account"], button[aria-label*="account" i]');
     if (!acc.username && profileLink?.textContent) {
       const txt = profileLink.textContent.trim();
       if (txt && txt.length < 32 && !/account|sign in/i.test(txt)) acc.username = txt;
+    }
+    // Dynamically pick up any visible model version labels from Midjourney Web settings menus
+    const modelTexts = Array.from(document.querySelectorAll('option, [role="option"], button'))
+      .slice(0, 120)
+      .map((el) => (el.textContent || '').trim());
+    for (const txt of modelTexts) {
+      const vm = txt.match(/^(?:model\s+)?v\s*([0-9]+(?:\.[0-9]+)?)$/i);
+      if (vm && !acc.availableModels.includes(vm[1])) acc.availableModels.unshift(vm[1]);
+      const nm = txt.match(/^niji\s*([0-9]+(?:\.[0-9]+)?)$/i);
+      if (nm) {
+        const nid = `niji${nm[1]}`;
+        if (!acc.availableModels.includes(nid)) acc.availableModels.unshift(nid);
+      }
     }
     return acc;
   }
@@ -491,6 +507,7 @@
   /* ---------- Job Post-Action Executor (Upscale / Vary / Rerun / Zoom / Pan / Animate) ---------- */
 
   const ACTION_PATTERNS = {
+    upscale_4k: [/upscale.*4k/i, /^4k$/i, /4k.*upscale/i, /upscale.*2x/i, /^upscale$/i],
     upscale_subtle: [/upscale.*subtle/i, /^subtle$/i],
     upscale_creative: [/upscale.*creative/i, /^creative$/i],
     vary_subtle: [/vary.*subtle/i, /^subtle$/i],

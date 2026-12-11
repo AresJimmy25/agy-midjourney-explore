@@ -1,4 +1,4 @@
-import { composeMidjourneyCommand } from '../shared/mjParser.js';
+import { BUILTIN_MJ_MODELS, composeMidjourneyCommand } from '../shared/mjParser.js';
 import type {
   BridgeStatus,
   GenerationJob,
@@ -41,11 +41,49 @@ export interface CreateViewDeps {
 const AR_PRESETS = ['9:16', '2:3', '3:4', '4:5', '1:1', '4:3', '3:2', '16:9', '21:9'];
 
 const QUICK_RECIPES: Array<{ label: string; patch: Partial<ImagineDraftParams> }> = [
-  { label: '电影宽银幕 v7', patch: { ar: '16:9', version: '7', raw: true, stylize: 150, chaos: 0, weird: 0 } },
-  { label: '竖屏海报 9:16', patch: { ar: '9:16', version: '7', raw: false, stylize: 250, chaos: 5, weird: 0 } },
-  { label: '二次元 Niji 6', patch: { ar: '2:3', version: 'niji6', raw: false, stylize: 200, chaos: 0, weird: 0 } },
-  { label: '无缝材质 Tile', patch: { ar: '1:1', version: '7', raw: true, tile: true, stylize: 100 } },
+  { label: '电影宽银幕 v9', patch: { ar: '16:9', version: '9', raw: true, thinking: false, stylize: 150, chaos: 0, weird: 0 } },
+  { label: '深度思考 v9 Thinking', patch: { ar: '16:9', version: '9', raw: false, thinking: true, stylize: 200, chaos: 0, weird: 0 } },
+  { label: '经典风格 v8.2', patch: { ar: '9:16', version: '8.2', raw: false, thinking: false, stylize: 250, chaos: 5, weird: 0 } },
+  { label: '二次元 Niji 7', patch: { ar: '2:3', version: 'niji7', raw: false, thinking: false, stylize: 200, chaos: 0, weird: 0 } },
+  { label: '无缝材质 Tile', patch: { ar: '1:1', version: '9', raw: true, tile: true, stylize: 100 } },
 ];
+
+function buildModelOptions(syncedModels: string[] | undefined, currentVersion: string): Array<{ id: string; label: string }> {
+  const knownMap = new Map(BUILTIN_MJ_MODELS.map((m) => [m.id.toLowerCase(), m]));
+  const result: Array<{ id: string; label: string }> = [];
+  const added = new Set<string>();
+
+  const addId = (rawId: string) => {
+    const id = rawId.trim();
+    if (!id) return;
+    const key = id.toLowerCase();
+    if (added.has(key)) return;
+    added.add(key);
+    const known = knownMap.get(key);
+    if (known) {
+      result.push(known);
+    } else {
+      const nijiM = id.match(/^niji\s*([0-9.]+)$/i);
+      result.push({
+        id,
+        label: nijiM ? `Niji ${nijiM[1]}（网页同步）` : `Model v ${id}（网页同步）`,
+      });
+    }
+  };
+
+  // Surface any brand-new models dynamically detected from Midjourney Web first
+  for (const m of syncedModels || []) {
+    if (!knownMap.has(m.toLowerCase())) addId(m);
+  }
+  for (const m of BUILTIN_MJ_MODELS) addId(m.id);
+  if (currentVersion) addId(currentVersion);
+  return result;
+}
+
+function formatVersionBadge(ver: string): string {
+  const nijiM = (ver || '').match(/^niji\s*([0-9.]+)$/i);
+  return nijiM ? `Niji ${nijiM[1]}` : `v ${ver || '9'}`;
+}
 
 const STATUS_LABELS: Record<GenerationJob['status'], string> = {
   queued: '排队等待 Chrome',
@@ -211,15 +249,16 @@ export function renderCreateView(deps: CreateViewDeps): void {
           <div class="param-group">
             <div class="param-group-title">
               <span>模型与模式 Model</span>
-              <span class="slider-val">${draft.version === 'niji6' ? 'Niji 6' : `v ${esc(draft.version)}`}</span>
+              <span class="slider-val">${esc(formatVersionBadge(draft.version))}</span>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:6px;">
               <select id="cr-version" class="select-ctrl">
-                <option value="7" ${draft.version === '7' ? 'selected' : ''}>Model v 7</option>
-                <option value="6.1" ${draft.version === '6.1' ? 'selected' : ''}>Model v 6.1</option>
-                <option value="6" ${draft.version === '6' ? 'selected' : ''}>Model v 6</option>
-                <option value="niji6" ${draft.version === 'niji6' ? 'selected' : ''}>Niji 6 (二次元)</option>
-                <option value="5.2" ${draft.version === '5.2' ? 'selected' : ''}>Model v 5.2</option>
+                ${buildModelOptions(acc.availableModels, draft.version)
+                  .map(
+                    (m) =>
+                      `<option value="${esc(m.id)}" ${draft.version.toLowerCase() === m.id.toLowerCase() ? 'selected' : ''}>${esc(m.label)}</option>`,
+                  )
+                  .join('')}
               </select>
               <select id="cr-speed" class="select-ctrl">
                 <option value="" ${!draft.speed ? 'selected' : ''}>速度：默认</option>
@@ -228,7 +267,12 @@ export function renderCreateView(deps: CreateViewDeps): void {
                 <option value="turbo" ${draft.speed === 'turbo' ? 'selected' : ''}>Turbo (--turbo)</option>
               </select>
             </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="meta-badge">自定义版本:</span>
+              <input id="cr-version-custom" class="field-input" style="padding:3px 7px;font-size:11.5px;flex:1;" value="${esc(draft.version)}" placeholder="支持任意版本号，如 9 / 8.2 / niji7 / 9.1" />
+            </div>
             <div class="toggle-strip">
+              <button class="toggle-pill ${draft.thinking ? 'active' : ''}" id="cr-toggle-thinking" title="Midjourney V9 深度思考模式 (--thinking)">🧠 Thinking</button>
               <button class="toggle-pill ${draft.raw ? 'active' : ''}" id="cr-toggle-raw">Raw 模式</button>
               <button class="toggle-pill ${draft.personalizeGlobal ? 'active' : ''}" id="cr-toggle-p">Personalize --p</button>
               <button class="toggle-pill ${draft.draft ? 'active' : ''}" id="cr-toggle-draft">Draft 草图</button>
@@ -388,11 +432,11 @@ export function renderCreateView(deps: CreateViewDeps): void {
                                         ${
                                           it.jobId
                                             ? `<div class="job-action-bar">
+                                                <button class="job-act-btn" data-job-act="upscale_4k" data-job-id="${esc(it.jobId)}" data-job-idx="${it.imageIndex ?? 0}" data-item-id="${esc(it.id)}" title="V9 4K 超清放大">4K放大</button>
                                                 <button class="job-act-btn" data-job-act="upscale_subtle" data-job-id="${esc(it.jobId)}" data-job-idx="${it.imageIndex ?? 0}" data-item-id="${esc(it.id)}" title="网页端 Upscale Subtle">U·精细</button>
                                                 <button class="job-act-btn" data-job-act="upscale_creative" data-job-id="${esc(it.jobId)}" data-job-idx="${it.imageIndex ?? 0}" data-item-id="${esc(it.id)}" title="网页端 Upscale Creative">U·创意</button>
                                                 <button class="job-act-btn" data-job-act="vary_subtle" data-job-id="${esc(it.jobId)}" data-job-idx="${it.imageIndex ?? 0}" data-item-id="${esc(it.id)}" title="网页端 Vary Subtle">V·微调</button>
                                                 <button class="job-act-btn" data-job-act="vary_strong" data-job-id="${esc(it.jobId)}" data-job-idx="${it.imageIndex ?? 0}" data-item-id="${esc(it.id)}" title="网页端 Vary Strong">V·强变</button>
-                                                <button class="job-act-btn" data-job-act="zoom_2" data-job-id="${esc(it.jobId)}" data-job-idx="${it.imageIndex ?? 0}" data-item-id="${esc(it.id)}" title="网页端 Zoom 2x">扩图2x</button>
                                                 <button class="job-act-btn" data-job-act="animate_low" data-job-id="${esc(it.jobId)}" data-job-idx="${it.imageIndex ?? 0}" data-item-id="${esc(it.id)}" title="网页端 Animate 转视频">🎬视频</button>
                                               </div>`
                                             : ''
@@ -456,11 +500,24 @@ export function renderCreateView(deps: CreateViewDeps): void {
     deps.onDraftChange();
   });
 
+  const verCustom = root.querySelector<HTMLInputElement>('#cr-version-custom');
+  verCustom?.addEventListener('change', () => {
+    const val = verCustom.value.trim().replace(/^--?(?:v|version)\s*/i, '');
+    if (val) {
+      draft.version = val;
+      deps.onDraftChange();
+    }
+  });
+
   root.querySelector<HTMLSelectElement>('#cr-speed')?.addEventListener('change', (e) => {
     draft.speed = (e.target as HTMLSelectElement).value as ImagineDraftParams['speed'];
     refreshPreview();
   });
 
+  root.querySelector('#cr-toggle-thinking')?.addEventListener('click', () => {
+    draft.thinking = !draft.thinking;
+    deps.onDraftChange();
+  });
   root.querySelector('#cr-toggle-raw')?.addEventListener('click', () => {
     draft.raw = !draft.raw;
     deps.onDraftChange();
@@ -592,6 +649,7 @@ export function renderCreateView(deps: CreateViewDeps): void {
     draft.weird = 0;
     draft.chaos = 0;
     draft.raw = false;
+    draft.thinking = false;
     draft.draft = false;
     draft.tile = false;
     deps.onDraftChange();

@@ -186,7 +186,7 @@ export class LocalBridgeServer {
           {
             ok: true,
             service: 'midjourney-explore',
-            version: '3.0.0',
+            version: '3.1.0',
             dataDirHash: this.store.dataDirHash,
             revision: this.store.getRevision(),
             itemCount: this.store.getAllItems().length,

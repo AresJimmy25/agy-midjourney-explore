@@ -19,6 +19,7 @@ import {
   aggregateMoodboardPalette,
   classifyAspect,
   composeMidjourneyCommand,
+  DEFAULT_AVAILABLE_MODELS,
   deriveItemTitle,
   extractJobInfoFromUrl,
   parseMidjourneyPrompt,
@@ -208,8 +209,8 @@ export class LibraryStore {
 
   private defaultWebAccount(): WebAccountSnapshot {
     return {
-      availableModels: ['7', '6.1', '6', 'niji6', '5.2'],
-      defaultVersion: '7',
+      availableModels: [...DEFAULT_AVAILABLE_MODELS],
+      defaultVersion: '9',
     };
   }
 
@@ -364,9 +365,9 @@ export class LibraryStore {
       fastTimeRemaining: patch.fastTimeRemaining || cur.fastTimeRemaining,
       availableModels:
         Array.isArray(patch.availableModels) && patch.availableModels.length > 0
-          ? Array.from(new Set(patch.availableModels.map(String)))
-          : cur.availableModels,
-      defaultVersion: patch.defaultVersion || cur.defaultVersion || '7',
+          ? Array.from(new Set([...patch.availableModels.map(String), ...DEFAULT_AVAILABLE_MODELS]))
+          : Array.from(new Set([...cur.availableModels, ...DEFAULT_AVAILABLE_MODELS])),
+      defaultVersion: patch.defaultVersion || cur.defaultVersion || '9',
       syncedAt: new Date().toISOString(),
     };
     this.saveLibrary();
@@ -506,8 +507,9 @@ export class LibraryStore {
         const draft: ImagineDraftParams = {
           prompt: parsed.cleanPrompt || rj.prompt || '',
           ar: parsed.params.ar || '1:1',
-          version: parsed.params.niji ? 'niji6' : parsed.params.version || '7',
+          version: parsed.params.niji ? `niji${parsed.params.niji}` : parsed.params.version || '9',
           raw: Boolean(parsed.params.raw),
+          thinking: Boolean(parsed.params.thinking),
           personalizeGlobal: parsed.params.profile.includes('default'),
           stealth: false,
           stylize: Number(parsed.params.stylize) || 100,
@@ -620,6 +622,7 @@ export class LibraryStore {
     const sourceItem = input.sourceItemId ? this.getItemById(input.sourceItemId) : this.getItemById(cleanJobId);
 
     const actionLabels: Record<JobActionKind, string> = {
+      upscale_4k: '4K Upscale 超清放大',
       upscale_subtle: 'Upscale Subtle 精细放大',
       upscale_creative: 'Upscale Creative 创意放大',
       vary_subtle: 'Vary Subtle 微调变化',
@@ -643,8 +646,9 @@ export class LibraryStore {
       draft: {
         prompt: sourceItem?.cleanPrompt || '',
         ar: sourceItem?.params.ar || '16:9',
-        version: sourceItem?.params.version || '7',
+        version: sourceItem?.params.niji ? `niji${sourceItem.params.niji}` : sourceItem?.params.version || '9',
         raw: Boolean(sourceItem?.params.raw),
+        thinking: Boolean(sourceItem?.params.thinking),
         personalizeGlobal: false,
         stealth: false,
         stylize: 100,

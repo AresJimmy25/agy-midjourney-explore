@@ -355,14 +355,15 @@ test('End-to-end MCP stdio handshake, tools, resources, bridge auth, capture, se
     assert.equal(mbExpRes.result.structuredContent.exportedImages, 2);
     assert.ok(existsSync(mbExpRes.result.structuredContent.manifestPath));
 
-    // 11. Full Imagine Generation flow: submit -> Chrome heartbeat picks pending -> status update -> results upload
+    // 11. Full Imagine Generation flow: V9 + Thinking + Moodboard -> Chrome heartbeat -> results upload
     const submitRes = await rpc('tools/call', {
       name: 'submit_midjourney_imagine',
       arguments: {
         prompt: 'lone swordswoman walking across misty lantern bridge',
         ar: '16:9',
-        version: '7',
+        version: '9',
         raw: true,
+        thinking: true,
         stylize: 220,
         chaos: 10,
         weird: 50,
@@ -372,11 +373,25 @@ test('End-to-end MCP stdio handshake, tools, resources, bridge auth, capture, se
     });
     const genJob = submitRes.result.structuredContent.job;
     assert.ok(genJob.composedCommand.includes('--ar 16:9'));
-    assert.ok(genJob.composedCommand.includes('--v 7'));
+    assert.ok(genJob.composedCommand.includes('--v 9'));
     assert.ok(genJob.composedCommand.includes('--raw'));
+    assert.ok(genJob.composedCommand.includes('--thinking'));
     assert.ok(genJob.composedCommand.includes('--s 220'));
     assert.ok(genJob.composedCommand.includes('--p m908172635'));
     assert.ok(genJob.composedCommand.includes('--no text, watermark'));
+
+    // Also test V8.2 and Niji 7 model composition
+    const v82Res = await rpc('tools/call', {
+      name: 'submit_midjourney_imagine',
+      arguments: { prompt: 'architectural glass pavilion', version: '8.2' },
+    });
+    assert.ok(v82Res.result.structuredContent.job.composedCommand.includes('--v 8.2'));
+
+    const niji7Res = await rpc('tools/call', {
+      name: 'submit_midjourney_imagine',
+      arguments: { prompt: 'cel shaded anime rooftops at dusk', version: 'niji7' },
+    });
+    assert.ok(niji7Res.result.structuredContent.job.composedCommand.includes('--niji 7'));
 
     // Chrome heartbeat sees the queued job
     const hbResp = await fetch(`http://127.0.0.1:${port}/bridge/heartbeat`, {
@@ -390,8 +405,8 @@ test('End-to-end MCP stdio handshake, tools, resources, bridge auth, capture, se
     });
     assert.equal(hbResp.status, 200);
     const hbJson = await hbResp.json();
-    assert.equal(hbJson.pendingJobs.length, 1);
-    assert.equal(hbJson.pendingJobs[0].id, genJob.id);
+    assert.equal(hbJson.pendingJobs.length, 3);
+    assert.ok(hbJson.pendingJobs.some((j) => j.id === genJob.id));
 
     // Chrome marks running, then uploads generated output images
     const runPatch = await fetch(`http://127.0.0.1:${port}/generations/${genJob.id}`, {
@@ -429,8 +444,9 @@ test('End-to-end MCP stdio handshake, tools, resources, bridge auth, capture, se
     assert.equal(resUploadJson.job.status, 'completed');
 
     const genListRes = await rpc('tools/call', { name: 'list_midjourney_generations', arguments: {} });
-    assert.equal(genListRes.result.structuredContent.generations[0].status, 'completed');
-    assert.equal(genListRes.result.structuredContent.generations[0].resultImagePaths.length, 2);
+    const completedGen = genListRes.result.structuredContent.generations.find((g) => g.status === 'completed');
+    assert.ok(completedGen, 'Expected a completed generation record');
+    assert.equal(completedGen.resultImagePaths.length, 2);
 
     // 12. v3.0 Live Web-Session RPC: sync_midjourney_web -> heartbeat pendingCommands -> web-feed/sync -> save item -> RUN_JOB_ACTION
     const syncCmdRes = await rpc('tools/call', {
@@ -484,11 +500,11 @@ test('End-to-end MCP stdio handshake, tools, resources, bridge auth, capture, se
       arguments: {
         jobId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
         imageIndex: 0,
-        action: 'upscale_subtle',
+        action: 'upscale_4k',
       },
     });
     assert.equal(actRes.result.structuredContent.command.type, 'RUN_JOB_ACTION');
-    assert.equal(actRes.result.structuredContent.command.payload.action, 'upscale_subtle');
+    assert.equal(actRes.result.structuredContent.command.payload.action, 'upscale_4k');
   } finally {
     child.kill('SIGTERM');
     rmSync(tmpData, { recursive: true, force: true });

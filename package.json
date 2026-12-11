@@ -1,9 +1,9 @@
 {
   "name": "agy-midjourney-explore",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": false,
   "type": "module",
-  "description": "Google Antigravity (反重力) native Midjourney companion plugin: live Explore feed sync, full web Imagine Studio (V7/Niji 6/Video + Upscale/Vary/Pan/Zoom/Animate), Moodboards sync & palette studio, and local Chrome MV3 bridge.",
+  "description": "Google Antigravity (反重力) native Midjourney companion plugin: live Explore feed sync, full web Imagine Studio (V9/V8.2/V8.1/V8/Niji 7/Video + Thinking + 4K Upscale/Vary/Pan/Zoom/Animate), Moodboards sync & palette studio, and local Chrome MV3 bridge.",
   "author": "AresJ",
   "license": "MIT",
   "homepage": "https://github.com/AresJimmy25/agy-midjourney-explore",
