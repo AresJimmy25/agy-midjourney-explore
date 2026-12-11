@@ -1,0 +1,45 @@
+{
+  "name": "agy-midjourney-explore",
+  "version": "3.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Google Antigravity (反重力) native Midjourney companion plugin: live Explore feed sync, full web Imagine Studio (V7/Niji 6/Video + Upscale/Vary/Pan/Zoom/Animate), Moodboards sync & palette studio, and local Chrome MV3 bridge.",
+  "author": "AresJ",
+  "license": "MIT",
+  "homepage": "https://github.com/AresJimmy25/agy-midjourney-explore",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AresJimmy25/agy-midjourney-explore.git"
+  },
+  "keywords": [
+    "antigravity",
+    "google-antigravity",
+    "midjourney",
+    "midjourney-explore",
+    "moodboards",
+    "mcp-app",
+    "mcp",
+    "chrome-extension",
+    "plugin",
+    "aigc"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/gen-icons.mjs && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "install:local": "node scripts/install.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "@types/node": "^22.13.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

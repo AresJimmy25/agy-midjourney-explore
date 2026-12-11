@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Midjourney Explore → Antigravity",
+  "version": "3.0.0",
+  "description": "Midjourney 网页端全功能实时读写扩展：实时同步 Explore 流、我的生图记录、Moodboards 情绪板与账号模型，支持在 Antigravity 内直接触发完整生图、本地垫图上传与 Upscale/Vary/Pan/Zoom/Animate 操作。",
+  "permissions": ["storage", "contextMenus", "alarms", "tabs"],
+  "host_permissions": [
+    "https://alpha.midjourney.com/*",
+    "https://www.midjourney.com/*",
+    "https://cdn.midjourney.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Midjourney Explore → Antigravity",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://alpha.midjourney.com/*",
+        "https://www.midjourney.com/*"
+      ],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://alpha.midjourney.com/*",
+        "https://www.midjourney.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ]
+}

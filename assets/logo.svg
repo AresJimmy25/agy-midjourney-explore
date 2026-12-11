@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A2033"/>
+      <stop offset="100%" stop-color="#0F131F"/>
+    </linearGradient>
+    <linearGradient id="sailMain" x1="56" y1="26" x2="94" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+    <linearGradient id="sailFront" x1="34" y1="42" x2="62" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="24" y1="92" x2="104" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="26" fill="url(#bg)" stroke="#64748B" stroke-opacity="0.45" stroke-width="2.5"/>
+  <!-- Explore compass star -->
+  <path d="M90 28L92.4 33.6L98 36L92.4 38.4L90 44L87.6 38.4L82 36L87.6 33.6L90 28Z" fill="#FBBF24"/>
+  <!-- Back sail -->
+  <path d="M58 29C74 42 84 61 88 83H58V29Z" fill="url(#sailMain)"/>
+  <!-- Front sail -->
+  <path d="M53 41C41 53 34 68 33 83H53V41Z" fill="url(#sailFront)"/>
+  <!-- Hull -->
+  <path d="M27 88H101C97 96 89 100 79 100H49C39 100 31 96 27 88Z" fill="url(#wave)"/>
+</svg>

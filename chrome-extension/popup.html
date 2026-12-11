@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Midjourney Explore → Antigravity</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="header">
+        <img src="icons/icon48.png" class="logo" alt="" />
+        <div>
+          <div class="title">Midjourney Explore v2</div>
+          <div id="status-line" class="status">检测连接中…</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="token-input">配对 Token（本机已自动配对，无需手填）</label>
+        <input id="token-input" type="password" placeholder="已自动读取本地配置" autocomplete="off" />
+      </div>
+
+      <div class="field-row">
+        <div class="field" style="flex:1;">
+          <label for="port-input">本地端口</label>
+          <input id="port-input" type="number" value="47821" min="1025" max="65534" />
+        </div>
+        <button id="btn-save" class="btn primary" style="align-self:flex-end;">重连/测试</button>
+      </div>
+
+      <div id="queue-box" class="queue-box hidden">
+        <span id="queue-text">离线队列：0 条</span>
+        <button id="btn-flush" class="btn">立即同步</button>
+      </div>
+
+      <div class="footer">
+        <div style="display:flex;gap:8px;">
+          <a href="https://alpha.midjourney.com/imagine" target="_blank" rel="noopener">生图 ↗</a>
+          <a href="https://alpha.midjourney.com/explore?tab=top" target="_blank" rel="noopener">Explore ↗</a>
+          <a href="https://alpha.midjourney.com/personalize" target="_blank" rel="noopener">Moodboards ↗</a>
+        </div>
+        <span id="feedback" class="feedback"></span>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

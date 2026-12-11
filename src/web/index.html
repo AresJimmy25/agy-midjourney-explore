@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Midjourney Explore Studio</title>
+    <!--__INLINE_CSS__-->
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <svg class="brand-icon" viewBox="0 0 128 128" aria-hidden="true">
+              <rect x="10" y="10" width="108" height="108" rx="26" fill="#181C2B" stroke="#64748B" stroke-opacity="0.45" stroke-width="3" />
+              <path d="M90 28L92.4 33.6L98 36L92.4 38.4L90 44L87.6 38.4L82 36L87.6 33.6L90 28Z" fill="#FBBF24" />
+              <path d="M58 29C74 42 84 61 88 83H58V29Z" fill="#E2E8F0" />
+              <path d="M53 41C41 53 34 68 33 83H53V41Z" fill="#38BDF8" />
+              <path d="M27 88H101C97 96 89 100 79 100H49C39 100 31 96 27 88Z" fill="#818CF8" />
+            </svg>
+            <div class="brand-text">
+              <span class="brand-title">Midjourney Explore</span>
+              <span id="stat-summary" class="brand-sub">加载中…</span>
+            </div>
+          </div>
+
+          <nav class="studio-tabs" role="tablist" aria-label="工作台视图">
+            <button class="studio-tab" data-studio-tab="create" role="tab">
+              <span>✨ 生图</span>
+              <span id="tab-badge-create" class="tab-count hidden">0</span>
+            </button>
+            <button class="studio-tab active" data-studio-tab="explore" role="tab">
+              <span>🧭 灵感库</span>
+              <span id="tab-badge-explore" class="tab-count">0</span>
+            </button>
+            <button class="studio-tab" data-studio-tab="moodboards" role="tab">
+              <span>🎨 情绪板</span>
+              <span id="tab-badge-moodboards" class="tab-count">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-sync-web-all" class="action-btn primary" title="经 Chrome 扩展一键从 Midjourney 网页端读取 Explore、我的出图、Moodboards 与账号模型">🔄 读取网页端</button>
+          <div class="mj-quick-links" role="group" aria-label="快捷前往 Midjourney 网页端">
+            <button class="pill-btn" data-open-url="https://alpha.midjourney.com/imagine" title="打开 Midjourney 网页生图页">Imagine ↗</button>
+            <button class="pill-btn" data-open-url="https://alpha.midjourney.com/explore?tab=top" title="打开 Explore Top">Explore ↗</button>
+            <button class="pill-btn" data-open-url="https://alpha.midjourney.com/personalize" title="打开网页 Moodboards">Moodboards ↗</button>
+          </div>
+          <button id="btn-import" class="action-btn" title="手动粘贴 Prompt 或拖入本地图片">+ 导入</button>
+          <button id="btn-bridge" class="bridge-pill" title="查看 Chrome 扩展连接状态与配对">
+            <span id="bridge-dot" class="status-dot"></span>
+            <span id="bridge-label">同步桥</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live command status bar (shown when Chrome is syncing or needs login) -->
+      <div id="cmd-banner" class="cmd-banner hidden">
+        <span id="cmd-banner-text"></span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="cmd-banner-open" class="ghost-btn hidden" data-open-url="https://alpha.midjourney.com/imagine">打开 MJ 网页 ↗</button>
+          <button id="cmd-banner-close" class="icon-btn" title="关闭提示">✕</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: CREATE STUDIO -->
+      <section id="view-create" class="studio-view hidden">
+        <div id="create-root" class="view-scroll"></div>
+      </section>
+
+      <!-- VIEW 2: EXPLORE LIBRARY (Live Web Feed + Saved Reference Library) -->
+      <section id="view-explore" class="studio-view">
+        <div class="subtab-bar">
+          <div class="subtab-group">
+            <button class="subtab-btn active" data-explore-sub="live">🌐 网页端实时 Explore <span id="badge-web-feed" class="tab-count">0</span></button>
+            <button class="subtab-btn" data-explore-sub="saved">★ 我的永久收藏库 <span id="badge-saved-lib" class="tab-count">0</span></button>
+          </div>
+          <div id="live-explore-controls" class="live-controls">
+            <div class="chip-strip">
+              <button class="chip-btn active" data-feed-tab="top">Top</button>
+              <button class="chip-btn" data-feed-tab="hot">Hot</button>
+              <button class="chip-btn" data-feed-tab="random">Random</button>
+              <button class="chip-btn" data-feed-tab="likes">Likes</button>
+            </div>
+            <input id="web-explore-search" class="field-input" style="width:170px;padding:4px 8px;font-size:12px;" placeholder="网页 Explore 搜索…" />
+            <button id="btn-pull-explore" class="action-btn primary">🔄 拉取实时流</button>
+          </div>
+        </div>
+
+        <!-- Live Web Explore Feed -->
+        <main id="live-feed-stage" class="gallery-stage">
+          <div id="live-feed-empty" class="empty-state hidden"></div>
+          <div id="live-feed-grid" class="masonry-grid"></div>
+        </main>
+
+        <!-- Saved Reference Library -->
+        <div id="saved-lib-wrap" class="studio-view hidden">
+          <section class="filter-bar">
+            <div class="filter-row primary-row">
+              <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input id="search-input" type="search" placeholder="搜索 Prompt、--sref、作者、标签、备注…" autocomplete="off" />
+              </div>
+              <select id="aspect-select" class="select-ctrl" aria-label="画幅筛选">
+                <option value="">全部画幅</option>
+                <option value="portrait">竖图 Portrait</option>
+                <option value="landscape">横图 Landscape</option>
+                <option value="square">方图 Square</option>
+                <option value="ultrawide">宽银幕 Ultrawide</option>
+              </select>
+              <select id="tag-select" class="select-ctrl" aria-label="标签筛选">
+                <option value="">全部标签</option>
+              </select>
+              <select id="sort-select" class="select-ctrl" aria-label="排序方式">
+                <option value="newest">最新收藏</option>
+                <option value="oldest">最早收藏</option>
+                <option value="title">按标题</option>
+              </select>
+              <button id="btn-reset-filters" class="ghost-btn hidden" title="清空所有筛选条件">重置</button>
+            </div>
+
+            <div class="filter-row chips-row">
+              <div id="collection-chips" class="chip-strip"></div>
+              <button id="btn-new-collection" class="chip-btn dashed" title="新建自定义分组">+ 分组</button>
+            </div>
+
+            <div class="filter-row color-row">
+              <span class="row-label">主色系</span>
+              <div id="color-chips" class="chip-strip"></div>
+            </div>
+          </section>
+
+          <main id="gallery-stage" class="gallery-stage">
+            <div id="empty-state" class="empty-state hidden"></div>
+            <div id="masonry-grid" class="masonry-grid"></div>
+          </main>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MOODBOARDS -->
+      <section id="view-moodboards" class="studio-view hidden">
+        <div id="moodboards-root" class="view-scroll"></div>
+      </section>
+
+      <!-- Global drag-and-drop import curtain -->
+      <div id="drop-curtain" class="drop-curtain hidden">
+        <div class="drop-box">
+          <div class="drop-title" id="drop-title">松开即可导入到 Midjourney Explore 收藏库</div>
+          <div class="drop-sub">自动提取 5 色主色调色卡并缓存本地高清副本</div>
+        </div>
+      </div>
+
+      <!-- Multi-select floating action bar (Explore) -->
+      <div id="batch-bar" class="batch-bar hidden">
+        <span id="batch-count" class="batch-count">已选 0 张</span>
+        <div class="batch-actions">
+          <button id="btn-batch-compare" class="action-btn primary">并排对比</button>
+          <button id="btn-batch-moodboard" class="action-btn">📌 加入/新建情绪板</button>
+          <button id="btn-batch-context" class="action-btn hidden">附着上下文</button>
+          <button id="btn-batch-chat-compare" class="action-btn hidden">发进对话分析</button>
+          <button id="btn-batch-export" class="action-btn">导出到工作区</button>
+          <button id="btn-batch-delete" class="action-btn danger">删除</button>
+          <button id="btn-batch-clear" class="ghost-btn">取消</button>
+        </div>
+      </div>
+
+      <!-- Detail slide-over drawer -->
+      <aside id="detail-drawer" class="detail-drawer hidden" aria-label="作品详情">
+        <div class="drawer-backdrop" id="drawer-backdrop"></div>
+        <div class="drawer-panel">
+          <div class="drawer-header">
+            <div class="drawer-header-left">
+              <button id="btn-detail-star" class="icon-btn" title="切换星标">☆</button>
+              <span id="detail-meta-badge" class="meta-badge"></span>
+            </div>
+            <div class="drawer-header-right">
+              <button id="btn-detail-open-mj" class="ghost-btn hidden">原站 ↗</button>
+              <button id="btn-detail-close" class="icon-btn" title="关闭详情 (Esc)">✕</button>
+            </div>
+          </div>
+          <div id="detail-body" class="drawer-body"></div>
+        </div>
+      </aside>
+
+      <!-- Generic modal -->
+      <div id="modal-overlay" class="modal-overlay hidden">
+        <div id="modal-dialog" class="modal-dialog">
+          <div class="modal-header">
+            <h2 id="modal-title" class="modal-title"></h2>
+            <button id="modal-close" class="icon-btn" title="关闭">✕</button>
+          </div>
+          <div id="modal-body" class="modal-body"></div>
+        </div>
+      </div>
+
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    </div>
+
+    <!--__INLINE_JS__-->
+  </body>
+</html>
